@@ -24,7 +24,9 @@ def solve_exact_flow(x_arr):
         denom = gamma*M1**2 - 0.5*(gamma-1)
         rho_r = ((gamma+1)*M1**2)/(2+(gamma-1)*M1**2)
         p_r = 1 + (2*gamma/(gamma+1))*(M1**2 - 1)
-        # Temperatura Ratio
+        
+        # Ratio de temperatura
+        
         t_r = p_r / rho_r
         return np.sqrt(term/denom), rho_r**(gamma/(gamma-1)) * p_r**(-1/(gamma-1)), t_r
 
@@ -50,7 +52,7 @@ def solve_exact_flow(x_arr):
         else: 
             m = fsolve(area_mach, 0.1, args=(area/A_star))[0]
         
-        # Cálculos termodinámicos
+        # Calculos termodinamicos
         t_static = T0 / (1 + 0.5*(gamma-1)*m**2)
         rho_static = (P0 * (t_static/T0)**(gamma/(gamma-1))) / t_static
         
@@ -60,7 +62,8 @@ def solve_exact_flow(x_arr):
 
     return np.array(M_out), np.array(R_out), np.array(T_out)
 
-# 2. SIMULACIÓN DE CIRCUITO 
+# Circuito
+
 def run_qae_circuit(data_in, n_precision_qubits):
     n_total = n_precision_qubits + 1
     dev = qml.device("default.qubit", wires=n_total)
@@ -105,7 +108,8 @@ def run_qae_circuit(data_in, n_precision_qubits):
         
     return np.array(results)
 
-# 3. ANÁLISIS DE ERROR
+# Analisis de error
+
 x_test = np.linspace(0.1, 2.9, 30) 
 M_true, R_true, T_true = solve_exact_flow(x_test)
 qubit_counts = [4, 6, 8, 10, 12]
@@ -135,7 +139,6 @@ for n in qubit_counts:
     dt = time.time() - start_t
     print(f"{n:<8} | {dt:.1f}   | {e_r:.4f}%    | {e_m:.4f}%    | {e_t:.4f}%")
 
-# 4. GRÁFICA FINAL
 
 plt.rcParams.update({'font.family': 'serif', 'font.size': 12})
 fig, ax = plt.subplots(figsize=(10, 6))
