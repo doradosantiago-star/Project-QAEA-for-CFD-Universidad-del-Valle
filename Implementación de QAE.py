@@ -4,9 +4,9 @@ import matplotlib.pyplot as plt
 from scipy.optimize import fsolve
 import time
 
-# ==========================================
-# 1. MOTOR DE FÍSICA (Exacta)
-# ==========================================
+
+# Valores dados
+
 gamma = 1.4
 x_shock = 2.1
 
@@ -56,9 +56,8 @@ def solve_exact_flow(x_arr):
 
     return np.array(M_out), np.array(R_out), np.array(T_out)
 
-# ==========================================
-# 2. CIRCUITO CUÁNTICO
-# ==========================================
+# Circuito
+
 def run_qae_circuit(data_in, n_precision_qubits):
     n_total = n_precision_qubits + 1
     dev = qml.device("default.qubit", wires=n_total)
@@ -87,9 +86,9 @@ def run_qae_circuit(data_in, n_precision_qubits):
         results.append(val_estimated * max_val)
     return np.array(results)
 
-# ==========================================
-# 3. GENERACIÓN DE DATOS
-# ==========================================
+
+# Generación de datos
+
 x_fine = np.linspace(0.0, 3.0, 100)
 M_ex, R_ex, T_ex = solve_exact_flow(x_fine)
 
@@ -101,41 +100,37 @@ M_q = run_qae_circuit(M_true_q, 10)
 R_q = run_qae_circuit(R_true_q, 10)
 T_q = run_qae_circuit(T_true_q, 10)
 
-# ==========================================
-# 4. GRÁFICA ESTILO VERTICAL (FILAS)
-# ==========================================
+
 plt.rcParams.update({'font.family': 'serif', 'font.size': 11})
 
-# CAMBIO CLAVE: 3 filas, 1 columna. Tamaño vertical (10x15)
+
 fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(10, 15))
 
-# --- GRÁFICA 1: DENSIDAD (Arriba) ---
+# Grafica de densidad
 ax1.plot(x_fine, R_ex, 'k-', linewidth=1.2, label='Exacto')
 ax1.plot(x_q, R_q, 's', markerfacecolor='none', markeredgecolor='blue', label='Simulación')
 ax1.set_title('Densidad de masa vs. Posición de la tobera', fontweight='bold')
-# ax1.set_xlabel('Posición de la tobera x') # Opcional si quieres ahorrar espacio
 ax1.set_ylabel(r'Densidad de masa $\rho$')
 ax1.set_xlim(0, 3)
 ax1.set_ylim(0.2, 1.02)
 ax1.grid(True, linestyle=':', alpha=0.5)
 ax1.legend()
 
-# --- GRÁFICA 2: TEMPERATURA (Medio) ---
+# Grafica de temperatura
 ax2.plot(x_fine, T_ex, 'k-', linewidth=1.2, label='Exacto')
 ax2.plot(x_q, T_q, 's', markerfacecolor='none', markeredgecolor='green', label='Simulación')
 ax2.set_title('Temperatura vs. Posición de la tobera', fontweight='bold')
-# ax2.set_xlabel('Posición de la tobera x') 
 ax2.set_ylabel(r'Temperatura $T$')
 ax2.set_xlim(0, 3)
 ax2.set_ylim(0.5, 1.02)
 ax2.grid(True, linestyle=':', alpha=0.5)
 ax2.legend()
 
-# --- GRÁFICA 3: MACH (Abajo) ---
+#  Grafica de Mach
 ax3.plot(x_fine, M_ex, 'k-', linewidth=1.2, label='Exacto')
 ax3.plot(x_q, M_q, 's', markerfacecolor='none', markeredgecolor='red', label='Simulación')
 ax3.set_title('Número de Mach vs. Posición de la tobera', fontweight='bold')
-ax3.set_xlabel('Posición de la tobera x') # Solo ponemos la etiqueta X abajo del todo
+ax3.set_xlabel('Posición de la tobera x')
 ax3.set_ylabel(r'Número de Mach $M$')
 ax3.set_xlim(0, 3)
 ax3.set_ylim(0, 2.5)
@@ -145,14 +140,11 @@ ax3.legend()
 plt.tight_layout()
 plt.show()
 
-# ==========================================
-# 3. ANÁLISIS DE ERROR
-# ==========================================
-# Usamos 30 puntos para que no tarde demasiado
+# Analisis de error
+
 x_test = np.linspace(0.1, 2.9, 30) 
 M_true, R_true, T_true = solve_exact_flow(x_test)
 
-# Lista de qubits (Máximo 12 si usas laptop estándar para que no tarde horas)
 qubit_counts = [4, 6, 8, 10, 12]
 
 errors_rho = []
@@ -167,9 +159,9 @@ for n in qubit_counts:
     
     R_est = run_qae_circuit(R_true, n)
     M_est = run_qae_circuit(M_true, n)
-    T_est = run_qae_circuit(T_true, n) # <-- Nueva linea calculando temperatura
+    T_est = run_qae_circuit(T_true, n) 
     
-    # Calcular errores relativos (%)
+    # Errores relativo
     e_r = np.mean(np.abs(R_est - R_true) / (R_true + 1e-5)) * 100
     e_m = np.mean(np.abs(M_est - M_true) / (M_true + 1e-5)) * 100
     e_t = np.mean(np.abs(T_est - T_true) / (T_true + 1e-5)) * 100
@@ -181,9 +173,7 @@ for n in qubit_counts:
     dt = time.time() - start_t
     print(f"{n:<8} | {dt:.1f}   | {e_r:.4f}%    | {e_m:.4f}%    | {e_t:.4f}%")
 
-# ==========================================
-# 4. GRÁFICA FINAL
-# ==========================================
+
 plt.rcParams.update({'font.family': 'serif', 'font.size': 12})
 fig, ax = plt.subplots(figsize=(10, 6))
 
